@@ -30,7 +30,7 @@ fn solid_vs_main(input: SolidVertexInput) -> SolidVertexOutput {
     var out: SolidVertexOutput;
 
     var bounds = shadow_expanded_bounds(input.pos, input.scale, input.shadow_offset, input.shadow_blur_radius) * globals.scale;
-    var pos: vec2<f32> = bounds.xy;
+    var pos: vec2<f32> = bounds.xy - globals.origin;
     var scale: vec2<f32> = bounds.zw;
 
     var pos_snap = vec2<f32>(0.0, 0.0);
@@ -53,7 +53,7 @@ fn solid_vs_main(input: SolidVertexInput) -> SolidVertexOutput {
     out.position = globals.transform * transform * vec4<f32>(vertex_position(input.vertex_index), 0.0, 1.0);
     out.color = premultiply(input.color);
     out.border_color = premultiply(input.border_color);
-    out.pos = input.pos * globals.scale + pos_snap;
+    out.pos = input.pos * globals.scale - globals.origin + pos_snap;
     out.scale = input.scale * globals.scale + scale_snap;
     out.border_radius = border_radius * globals.scale;
     out.border_width = input.border_width * globals.scale;
@@ -76,7 +76,7 @@ fn solid_fs_main(
         input.border_radius * 2.0
     ) / 2.0;
 
-    if (input.border_width > 0.0) {
+    if input.border_width > 0.0 {
         mixed_color = mix(
             input.color,
             input.border_color,
@@ -84,7 +84,7 @@ fn solid_fs_main(
         );
     }
 
-    var quad_alpha: f32 = clamp(0.5-dist, 0.0, 1.0);
+    var quad_alpha: f32 = clamp(0.5 - dist, 0.0, 1.0);
 
     let quad_color = mixed_color * quad_alpha;
 

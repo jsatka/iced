@@ -40,7 +40,7 @@ fn gradient_vs_main(input: GradientVertexInput) -> GradientVertexOutput {
     var out: GradientVertexOutput;
 
     var bounds = shadow_expanded_bounds(input.pos, input.scale, input.shadow_offset, input.shadow_blur_radius) * globals.scale;
-    var pos: vec2<f32> = bounds.xy;
+    var pos: vec2<f32> = bounds.xy - globals.origin;
     var scale: vec2<f32> = bounds.zw;
 
     var pos_snap = vec2<f32>(0.0, 0.0);
@@ -72,8 +72,8 @@ fn gradient_vs_main(input: GradientVertexInput) -> GradientVertexOutput {
     out.colors_3 = input.colors_3;
     out.colors_4 = input.colors_4;
     out.offsets = input.offsets;
-    out.direction = input.direction * globals.scale;
-    out.pos = input.pos * globals.scale + pos_snap;
+    out.direction = input.direction * globals.scale - globals.origin.xyxy;
+    out.pos = input.pos * globals.scale - globals.origin + pos_snap;
     out.scale = input.scale * globals.scale + scale_snap;
     out.border_color = premultiply(input.border_color);
     out.border_radius = border_radius * globals.scale;
@@ -86,7 +86,7 @@ fn gradient_vs_main(input: GradientVertexInput) -> GradientVertexOutput {
 }
 
 fn random(coords: vec2<f32>) -> f32 {
-    return fract(sin(dot(coords, vec2(12.9898,78.233))) * 43758.5453);
+    return fract(sin(dot(coords, vec2(12.9898, 78.233))) * 43758.5453);
 }
 
 /// Returns the current interpolated color with a max 8-stop gradient
@@ -109,14 +109,14 @@ fn gradient(
     var colors_arr = colors;
     var offsets_arr = offsets;
 
-    let noise_granularity: f32 = 0.3/255.0;
+    let noise_granularity: f32 = 0.3 / 255.0;
     let noise = mix(-noise_granularity, noise_granularity, random(raw_position));
 
-    if (coord_offset <= offsets_arr[0]) {
+    if coord_offset <= offsets_arr[0] {
         return colors_arr[0] + noise;
     }
 
-    if (coord_offset >= offsets_arr[last_index]) {
+    if coord_offset >= offsets_arr[last_index] {
         return colors_arr[last_index] + noise;
     }
 
@@ -124,7 +124,7 @@ fn gradient(
         let curr_offset = offsets_arr[i];
         let next_offset = offsets_arr[i + 1];
 
-        if (coord_offset <= next_offset) {
+        if coord_offset <= next_offset {
             let factor = smoothstep(curr_offset, next_offset, coord_offset);
 
             return interpolate_color(colors_arr[i], colors_arr[i + 1], factor) + noise;
@@ -164,7 +164,7 @@ fn gradient_fs_main(input: GradientVertexOutput) -> @location(0) vec4<f32> {
     //TODO could just pass this in to the shader but is probably more performant to just check it here
     var last_index = 7;
     for (var i: i32 = 0; i <= 7; i++) {
-        if (offsets[i] > 1.0) {
+        if offsets[i] > 1.0 {
             last_index = i - 1;
             break;
         }
@@ -178,7 +178,7 @@ fn gradient_fs_main(input: GradientVertexOutput) -> @location(0) vec4<f32> {
         input.border_radius * 2.0
     ) / 2.0;
 
-    if (input.border_width > 0.0) {
+    if input.border_width > 0.0 {
         mixed_color = mix(
             mixed_color,
             input.border_color,

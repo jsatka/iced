@@ -1,4 +1,6 @@
 //! A scene of shaded 3D cubes rendered with a custom shader.
+#![recursion_limit = "256"]
+
 mod scene;
 
 use scene::Scene;

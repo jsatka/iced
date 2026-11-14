@@ -9,6 +9,8 @@ use crate::core::time::Instant;
 use crate::core::widget::Meta;
 use crate::core::{Length, Size, Widget};
 use crate::float::{self, Float};
+#[cfg(feature = "wgpu")]
+use crate::isolated_layer::{AlphaMask, DropShadow, DualKawaseBlur, GaussianBlur, IsolatedLayer};
 use crate::keyed;
 use crate::lazy::Lazy;
 use crate::opaque::Opaque;
@@ -28,12 +30,57 @@ use crate::toggler::{self, Toggler};
 use crate::tooltip::Tooltip;
 use crate::transition::{self, Transition};
 use crate::vertical_slider::{self, VerticalSlider};
-use crate::{Column, Grid, Hover, MouseArea, Pin, Responsive, Row, Sensor, Space, Stack, Themer};
+use crate::{
+    Column, Grid, Hover, MouseArea, Opacity, Pin, Responsive, Row, Sensor, Space, Stack, Themer,
+};
 
 use std::borrow::Borrow;
 use std::ops::RangeInclusive;
 
 pub use crate::component::component;
+
+/// Captures `content` in an isolated layer.
+#[cfg(feature = "wgpu")]
+pub fn isolated_layer<W>(content: W) -> IsolatedLayer<W> {
+    IsolatedLayer::new(content)
+}
+
+/// Applies uniform group opacity to `content`.
+pub fn opacity<W>(content: W, opacity: f32) -> Opacity<W> {
+    Opacity::new(content, opacity)
+}
+
+/// Applies a Gaussian blur to `content`.
+///
+/// Supply [`GaussianBlur::new`] with an outer logical-pixel radius. The dense
+/// kernel grows with radius and display scale. Zero radius is an exact identity.
+#[cfg(feature = "wgpu")]
+pub fn blur_gaussian<W>(content: W, settings: GaussianBlur) -> IsolatedLayer<W> {
+    IsolatedLayer::with_effect(content, settings)
+}
+
+/// Applies a Dual Kawase blur to `content`.
+///
+/// A scalar radius uses depth 3. Supply
+/// `DualKawaseBlur::new(radius).pyramid_depth(depth)` to choose the depth.
+/// Keep depth fixed for radius animation. Zero radius is an exact identity.
+#[cfg(feature = "wgpu")]
+pub fn blur_dual_kawase<W>(content: W, settings: impl Into<DualKawaseBlur>) -> IsolatedLayer<W> {
+    IsolatedLayer::with_effect(content, settings.into())
+}
+
+/// Applies a drop shadow to `content`.
+#[cfg(feature = "wgpu")]
+pub fn drop_shadow<W>(content: W, shadow: DropShadow) -> IsolatedLayer<W> {
+    IsolatedLayer::with_effect(content, shadow)
+}
+
+/// Applies a generated alpha mask to `content`.
+#[cfg(feature = "wgpu")]
+pub fn alpha_mask<W>(content: W, mask: AlphaMask) -> IsolatedLayer<W> {
+    IsolatedLayer::with_effect(content, mask)
+}
+
 pub use crate::table::table;
 
 /// Creates a [`Column`] with the given children.

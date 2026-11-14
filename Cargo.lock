@@ -71,6 +71,13 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "683d7910e743518b0e34f1186f92494becacb047c7b6bf616c96772180fef923"
 
 [[package]]
+name = "alpha_mask"
+version = "0.1.0"
+dependencies = [
+ "iced",
+]
+
+[[package]]
 name = "android-activity"
 version = "0.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -599,6 +606,13 @@ dependencies = [
  "futures-io",
  "futures-lite",
  "piper",
+]
+
+[[package]]
+name = "blur"
+version = "0.1.0"
+dependencies = [
+ "iced",
 ]
 
 [[package]]
@@ -1311,6 +1325,13 @@ version = "0.1.1"
 source = "git+https://github.com/iced-rs/winit.git?rev=48116469f15d3bc52b5e56bb516694be8882870d#48116469f15d3bc52b5e56bb516694be8882870d"
 
 [[package]]
+name = "drop_shadow"
+version = "0.1.0"
+dependencies = [
+ "iced",
+]
+
+[[package]]
 name = "dtor"
 version = "0.8.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1962,6 +1983,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "group_opacity"
+version = "0.1.0"
+dependencies = [
+ "iced",
+]
+
+[[package]]
 name = "guillotiere"
 version = "0.6.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2453,10 +2481,13 @@ dependencies = [
 name = "iced_widget"
 version = "0.15.0-dev"
 dependencies = [
+ "bytemuck",
+ "futures",
  "iced_highlighter",
  "iced_renderer",
  "iced_runtime",
  "iced_test",
+ "iced_wgpu",
  "iced_widget",
  "log",
  "num-traits",
